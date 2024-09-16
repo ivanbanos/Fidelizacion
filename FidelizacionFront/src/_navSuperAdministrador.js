@@ -7,6 +7,7 @@ import {
   cilDescription,
   cilSpeedometer,
   cilUser,
+  cilGift,
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 
@@ -34,12 +35,6 @@ const _navSuperAdministrador = [
     name: 'Usuarios',
     to: '/usuarios',
     icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
-  },
-  {
-    component: CNavItem,
-    name: 'Fidelizados',
-    to: '/fidelizados',
-    icon: <CIcon icon={cilContact} customClassName="nav-icon" />,
   },
   {
     component: CNavGroup,
