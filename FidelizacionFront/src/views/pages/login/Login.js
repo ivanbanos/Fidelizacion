@@ -16,6 +16,7 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked, cilUser } from '@coreui/icons'
 import GetToken from '../../../services/Autenticacion/GetToken'
+import obtenerRutaInicioSegunPerfil from '../../../utils/obtenerRutaInicioSegunPerfil'
 
 const Login = () => {
   let navigate = useNavigate()
@@ -44,11 +45,7 @@ const Login = () => {
       localStorage.setItem('idUsuario', token.idUsuario)
       localStorage.setItem('idCentroVenta', token.idCentroVenta)
       localStorage.setItem('idCompania', token.idCompania)
-      if (token.perfil < 3) {
-        navigate('/Dashboard', { replace: true })
-      } else {
-        navigate('/companias', { replace: true })
-      }
+      navigate(obtenerRutaInicioSegunPerfil(), { replace: true })
     } else {
       // Username not found
       seterrormessages({ name: 'password', message: 'Username or Password incorrect' })

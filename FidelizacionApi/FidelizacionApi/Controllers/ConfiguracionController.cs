@@ -33,6 +33,7 @@ namespace FidelizacionApi.Controllers
         [HttpGet]
         [Route("Ciudades")]
         [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(IEnumerable<Ciudad>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetCiudades(CancellationToken cancellationToken)
         {

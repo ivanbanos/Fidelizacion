@@ -31,6 +31,7 @@ namespace Aplicacion.Authtentication
                         new Claim(ClaimTypes.NameIdentifier, usuario.Guid.ToString()),
                         new Claim(ClaimTypes.Name, usuario.NombreUsuario),
                         new Claim(ClaimTypes.Role, usuario.PerfilId.ToString()),
+                        new Claim(FidelizacionClaimTypes.CentroVentaId, (usuario.CentroVentaId ?? 0).ToString()),
                 },
                 expires: DateTime.Now.AddHours(5),
                 signingCredentials: signinCredentials

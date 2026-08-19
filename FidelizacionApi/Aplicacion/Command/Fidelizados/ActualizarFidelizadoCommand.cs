@@ -15,6 +15,7 @@ namespace Aplicacion.Command.Fidelizados
         public int SexoId { get; set; }
         public int CiudadId { get; set; }
         public int? ProfesionId { get; set; }
+        public int? CentroVentaId { get; set; }
 
         public ActualizarFidelizadoCommand(int id,
             string nombre,

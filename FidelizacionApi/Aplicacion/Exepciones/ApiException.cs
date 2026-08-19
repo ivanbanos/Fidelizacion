@@ -18,6 +18,12 @@ namespace Aplicacion.Exepciones
         {
         }
 
+        public ApiException(string message, HttpStatusCode statusCode) : base(message)
+        {
+            ExceptionMessage = message;
+            StatusCode = statusCode;
+        }
+
         protected ApiException(SerializationInfo info, StreamingContext context) : base(info, context)
         {
         }

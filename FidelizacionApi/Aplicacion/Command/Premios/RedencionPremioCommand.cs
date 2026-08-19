@@ -9,5 +9,6 @@ namespace Aplicacion.Command.Premios
         public int Cantidad { get; set; }
         public string DocumentoFidelizado { get; set; }
         public int CentroDeVentaId { get; set; }
+        public Guid? Usuario { get; set; }
     }
 }

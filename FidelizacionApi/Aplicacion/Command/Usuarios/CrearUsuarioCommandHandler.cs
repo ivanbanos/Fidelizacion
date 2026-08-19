@@ -34,6 +34,7 @@ namespace Aplicacion.Command.Usuarios
 
             var usuario = new Usuario(request.NombreUsuario, request.Perfil, request.CentroVentaId)
             {
+                Guid = Guid.NewGuid(),
                 EstadoId = (int)EstadoEnum.Activo,
                 Contrasena = request.NombreUsuario.Hash()
             };

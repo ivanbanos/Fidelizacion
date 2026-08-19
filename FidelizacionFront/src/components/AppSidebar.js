@@ -12,11 +12,7 @@ import { sygnet } from 'src/assets/brand/sygnet'
 import SimpleBar from 'simplebar-react'
 import 'simplebar/dist/simplebar.min.css'
 
-// sidebar nav config
-import navigation from '../_nav'
-import navigationSuperAdministrador from '../_navSuperAdministrador'
-import navigationAdministrador from '../_navAdministrador'
-import navigationSupervisor from '../_navSupervisor'
+import obtenerNavegacionSegunPerfil from 'src/utils/obtenerNavegacionSegunPerfil'
 
 const AppSidebar = () => {
   const dispatch = useDispatch()
@@ -24,22 +20,13 @@ const AppSidebar = () => {
   const sidebarShow = useSelector((state) => state.sidebarShow)
   const [Navigation, setNavigation] = useState([])
 
-  const returnNav = () => {
-    const perfil = localStorage.getItem('perfil')
-    if (perfil === '1') {
-      setNavigation(navigationSuperAdministrador)
-    } else if (perfil === '2') {
-      setNavigation(navigationAdministrador)
-    } else if (perfil === '3') {
-      setNavigation(navigationSupervisor)
-    } else {
-      setNavigation(navigation)
-    }
-  }
-
   useEffect(() => {
-    returnNav()
+    setNavigation(obtenerNavegacionSegunPerfil())
   }, [])
+
+  if (Navigation.length === 0) {
+    return null
+  }
 
   return (
     <CSidebar

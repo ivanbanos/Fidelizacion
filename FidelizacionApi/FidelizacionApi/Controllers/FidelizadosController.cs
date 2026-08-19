@@ -3,6 +3,7 @@ using Aplicacion.Command.Fidelizados;
 using Aplicacion.Exepciones;
 using Aplicacion.Query.Fidelizados;
 using Aplicacion.Query.Fidelizados.Dtos;
+using Authtentication;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -72,11 +73,13 @@ namespace FidelizacionApi.Controllers
 
         [HttpGet("CentroVenta/{id}/Fidelizado/{documento}")]
         [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(IEnumerable<FidelizadoDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetFidelizadosPorCentroVentaYDocumento(int id, string documento, CancellationToken cancellationToken)
         {
             try
             {
+                id = HttpContext.ObtenerCentroVentaEfectivo(id);
                 return Ok(await _mediator.Send(new ObtenerFidelizadosPorCentroVentaYDocumentoQuery(id, documento), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
@@ -88,6 +91,7 @@ namespace FidelizacionApi.Controllers
 
         [HttpPut("{id}")]
         [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Put(int id, ActualizarFidelizadoCommand fidelizado, CancellationToken cancellationToken)
         {
@@ -98,6 +102,7 @@ namespace FidelizacionApi.Controllers
                     return NotFound("Fidelizado no existe");
                 }
 
+                fidelizado.CentroVentaId = HttpContext.ObtenerCentroVentaEfectivo((int?)null);
                 return Ok(await _mediator.Send(fidelizado, cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
@@ -109,11 +114,13 @@ namespace FidelizacionApi.Controllers
 
         [HttpPost]
         [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(IActionResult), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Create(AgregarFidelizadoCommand fidelizadoDto, CancellationToken cancellationToken)
         {
             try
             {
+                fidelizadoDto.CentroVentaId = HttpContext.ObtenerCentroVentaEfectivo(fidelizadoDto.CentroVentaId);
                 return Ok(await _mediator.Send(fidelizadoDto, cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)

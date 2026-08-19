@@ -53,6 +53,8 @@ const Fidelizados = React.lazy(() => import('./views/fidelizados/Fidelizados'))
 const Usuarios = React.lazy(() => import('./views/usuarios/Usuarios'))
 const Premios = React.lazy(() => import('./views/premios/Premios'))
 const ReporteFidelizados = React.lazy(() => import('./views/reportes/ReporteFidelizados'))
+const ReporteEntregasIsleros = React.lazy(() => import('./views/reportes/ReporteEntregasIsleros'))
+const AccesoRapidoIslero = React.lazy(() => import('./views/islero/AccesoRapido'))
 const UpdateContrasena = React.lazy(() => import('./views/pages/updateContrasena/UpdateContrasena'))
 
 const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
@@ -108,6 +110,12 @@ const routes = [
   { path: '/usuarios', name: 'Usuarios', element: Usuarios },
   { path: '/premios', name: 'Premios', element: Premios },
   { path: '/reporte/ReporteFidelizados', name: 'ReporteFidelizados', element: ReporteFidelizados },
+  {
+    path: '/reporte/ReporteEntregasIsleros',
+    name: 'ReporteEntregasIsleros',
+    element: ReporteEntregasIsleros,
+  },
+  { path: '/islero', name: 'AccesoRapidoIslero', element: AccesoRapidoIslero },
   { path: '/actualizarContrasena', name: 'UpdateContrasena', element: UpdateContrasena },
 ]
 

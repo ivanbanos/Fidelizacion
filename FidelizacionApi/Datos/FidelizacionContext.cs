@@ -32,6 +32,8 @@ namespace Datos
         #endregion
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<FidelizadoDto>().HasNoKey().ToView(null);
+
             modelBuilder.Entity<Compania>()
                     .HasOne(c => c.Estado)
                     .WithMany()
@@ -64,6 +66,12 @@ namespace Datos
                     .HasOne(r => r.Premio)
                     .WithMany(p => p.Redenciones)
                     .HasForeignKey(r => r.PremioId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Redencion>()
+                    .HasOne(r => r.Usuario)
+                    .WithMany()
+                    .HasForeignKey(r => r.UsuarioId)
                     .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<Premio>()
@@ -1286,7 +1294,8 @@ namespace Datos
                 new Perfil {Id = 1, Nombre="Super Administrador"},
                 new Perfil {Id = 2, Nombre="Administrador"},
                 new Perfil {Id = 3, Nombre="Supervisor"},
-                new Perfil {Id = 4, Nombre="Fidelizador"}
+                new Perfil {Id = 4, Nombre="Fidelizador"},
+                new Perfil {Id = 5, Nombre="Islero"}
             });
 
             modelBuilder.Entity<Usuario>().HasData(new Usuario[]

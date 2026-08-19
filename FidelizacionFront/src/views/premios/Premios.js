@@ -27,8 +27,8 @@ import GetPremiosVigentesPorCentroVenta from 'src/services/premios/GetPremiosVig
 import AddPremio from 'src/services/premios/AddPremio'
 import UpdatePremio from 'src/services/premios/UpdatePremio'
 import DeletePremio from 'src/services/premios/DeletePremio'
-import RedimirPremio from 'src/services/premios/RedimirPremio'
 import Toast from '../notifications/toasts/Toasts'
+import RedimirPremioForm from './RedimirPremioForm'
 
 const AddPremioModal = (props) => {
   const perfil = localStorage.getItem('perfil')
@@ -198,10 +198,7 @@ const TaskPremio = (props) => {
   const [updatePremioVisible, setUpdatePremioVisible] = useState(false)
   const [deletePremioVisible, setDeletePremioVisible] = useState(false)
   const [redimirPremioVisible, setRedimirPremioVisible] = useState(false)
-  const [respuestaRedimirPremioVisible, setRespuestaRedimirPremioVisible] = useState(false)
   const [validated, setValidated] = useState(false)
-  const [validatedRedimir, setValidatedRedimir] = useState(false)
-  const [respuestaRedecionPremio, setRespuestaRedecionPremio] = useState({})
   const [inputCentroVentaVisible, setCentroVentaVisible] = useState(
     perfil === '1' || perfil === '2',
   )
@@ -209,8 +206,6 @@ const TaskPremio = (props) => {
   const [newPuntos, setNewPuntosChange] = useState(props.Premio.puntos)
   const [newPrecio, setNewPrecioChange] = useState(props.Premio.precio)
   const [newFechaFin, setNewFechaFinChange] = useState(props.Premio.fechaFin)
-  const [newDocumentoFidelizado, setNewDocumentoFidelizadoChange] = useState()
-  const [newCantidad, setNewCantidadChange] = useState()
   const [newCentroVenta, setNewCentroVentaChange] = useState(props.Premio.centroVentaId)
 
   const handleDescripcionChange = (event) => {
@@ -224,12 +219,6 @@ const TaskPremio = (props) => {
   }
   const handleFechaFinChange = (event) => {
     setNewFechaFinChange(event.target.value)
-  }
-  const handleDocumentoFidelizadoChange = (event) => {
-    setNewDocumentoFidelizadoChange(event.target.value)
-  }
-  const handleCantidadChange = (event) => {
-    setNewCantidadChange(event.target.value)
   }
   const handleCentroVentaChange = (event) => {
     setNewCentroVentaChange(event.target.value)
@@ -272,70 +261,6 @@ const TaskPremio = (props) => {
       props.toast.current.showToast('Premio eliminado con exito', 'success')
     }
   }
-  const redimirPremio = async (event) => {
-    const form = event.currentTarget
-    if (form.checkValidity() === false) {
-      event.preventDefault()
-      event.stopPropagation()
-      setValidated(true)
-    }
-
-    if (form.checkValidity() === true) {
-      let resultado = await RedimirPremio(
-        props.Premio.guid,
-        newCantidad,
-        newDocumentoFidelizado,
-        centroVenta,
-      )
-      props.GetPremios()
-      setValidated(false)
-      if (resultado.status === 400 || resultado.status === 403 || resultado.status === 500) {
-        props.toast.current.showToast(resultado.response, 'danger')
-      }
-      setRedimirPremioVisible(false)
-      if (resultado.status === 200) {
-        setRespuestaRedecionPremio(resultado.response)
-        setRespuestaRedimirPremioVisible(true)
-      }
-    }
-  }
-
-  const handlePrint = () => {
-    const printWindow = window.open('', '_blank')
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Acta de Entrega de Premio</title>
-        </head>
-        <body>
-        <div>
-          <h3>Acta de Entrega de Premio</h3>
-          <br />
-          <br />
-          <p>
-            En ${respuestaRedecionPremio.ciudadCentroVenta}, a${' '}
-            ${respuestaRedecionPremio.fechaRedencion}, se lleva a cabo la ceremonia de entrega del
-            premio ${respuestaRedecionPremio.descripcioPremio}, otorgado por${' '}
-            ${respuestaRedecionPremio.nombreCentroVenta}, a cambio del consumo de${' '}
-            ${respuestaRedecionPremio.puntosConsumidos} puntos.
-          </p>
-          <br />
-          <p>
-            Quedando un saldo disponibles ${respuestaRedecionPremio.puntosRestantes} puntos.
-          </p>
-          <br />
-          <br />
-          <p>____________________________ </p>
-          <p> ${respuestaRedecionPremio.nombreFidelizado}</p>
-          <p> ${respuestaRedecionPremio.cedulaFidelizado}</p>
-        </div>
-        </body>
-      </html>
-    `)
-    printWindow.document.close()
-    printWindow.print()
-  }
-
   return (
     <>
       {(perfil === '1' || perfil === '2') && (
@@ -475,96 +400,13 @@ const TaskPremio = (props) => {
       <CButton style={{ margin: '2pt' }} onClick={() => setRedimirPremioVisible(true)}>
         <CIcon icon={cilCart} size="sm" />
       </CButton>
-      <CModal
+      <RedimirPremioForm
         visible={redimirPremioVisible}
-        alignment="center"
+        Premio={props.Premio}
+        toast={props.toast}
+        onRedimido={props.GetPremios}
         onClose={() => setRedimirPremioVisible(false)}
-      >
-        <CModalHeader>
-          <CModalTitle>Redimir Premio</CModalTitle>
-        </CModalHeader>
-        <CModalBody>
-          <CForm
-            className="row g-3 needs-validation"
-            noValidate
-            validated={validatedRedimir}
-            onSubmit={redimirPremio}
-          >
-            <CRow className="mb-2">
-              <CCol xs={3}>Documento Fidelizado*:</CCol>
-              <CCol xs={9}>
-                <CFormInput
-                  placeholder="Documento Fidelizado"
-                  type="number"
-                  feedbackInvalid="Este campo es requerido"
-                  onChange={handleDocumentoFidelizadoChange}
-                  required
-                />
-              </CCol>
-            </CRow>
-            <CRow className="mb-2">
-              <CCol xs={3}>Cantidad*:</CCol>
-              <CCol xs={9}>
-                <CFormInput
-                  placeholder="Cantidad"
-                  type="number"
-                  feedbackInvalid="Este campo es requerido"
-                  onChange={handleCantidadChange}
-                  required
-                />
-              </CCol>
-            </CRow>
-            <CModalFooter>
-              <CButton color="secondary" onClick={() => setRedimirPremioVisible(false)}>
-                Cerrar
-              </CButton>
-              <CButton color="primary" type="submit">
-                Redimir
-              </CButton>
-            </CModalFooter>
-          </CForm>
-        </CModalBody>
-      </CModal>
-      <CModal
-        visible={respuestaRedimirPremioVisible}
-        alignment="center"
-        onClose={() => setRespuestaRedimirPremioVisible(false)}
-      >
-        <CModalHeader>
-          <CModalTitle>Premio Redimido Exitosamente!</CModalTitle>
-        </CModalHeader>
-        <CModalBody>
-          <div>
-            <h3>Acta de Entrega de Premio</h3>
-            <br />
-            <br />
-            <p>
-              En {respuestaRedecionPremio.ciudadCentroVenta}, a{' '}
-              {respuestaRedecionPremio.fechaRedencion}, se lleva a cabo la ceremonia de entrega del
-              premio {respuestaRedecionPremio.descripcioPremio}, otorgado por{' '}
-              {respuestaRedecionPremio.nombreCentroVenta}, a cambio del consumo de{' '}
-              {respuestaRedecionPremio.puntosConsumidos} puntos.
-            </p>
-            <br />
-            <p>
-              Quedando un saldo disponibles de {respuestaRedecionPremio.puntosRestantes} puntos.
-            </p>
-            <br />
-            <br />
-            <p>____________________________ </p>
-            <p> {respuestaRedecionPremio.nombreFidelizado}</p>
-            <p> {respuestaRedecionPremio.cedulaFidelizado}</p>
-          </div>
-        </CModalBody>
-        <CModalFooter>
-          <CButton color="secondary" onClick={() => setRespuestaRedimirPremioVisible(false)}>
-            Cerrar
-          </CButton>
-          <CButton color="primary" onClick={handlePrint}>
-            Imprimir
-          </CButton>
-        </CModalFooter>
-      </CModal>
+      />
     </>
   )
 }

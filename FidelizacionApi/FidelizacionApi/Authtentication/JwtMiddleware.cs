@@ -51,11 +51,12 @@ namespace Authtentication
                 var userId = Guid.Parse(jwtToken.Claims.First(x => x.Type == ClaimTypes.NameIdentifier).Value);
                 var RoleId = Int32.Parse(jwtToken.Claims.First(x => x.Type == ClaimTypes.Role).Value);
                 var Name = jwtToken.Claims.First(x => x.Type == ClaimTypes.Name).Value;
+                var centroVentaId = Int32.Parse(jwtToken.Claims.First(x => x.Type == FidelizacionClaimTypes.CentroVentaId).Value);
 
-                // attach user to context on successful jwt validation
                 context.Items["User"] = userId;
                 context.Items["Role"] = RoleId;
                 context.Items["UserName"] = Name;
+                context.Items["CentroVentaId"] = centroVentaId == 0 ? (int?)null : centroVentaId;
             }
             catch
             {

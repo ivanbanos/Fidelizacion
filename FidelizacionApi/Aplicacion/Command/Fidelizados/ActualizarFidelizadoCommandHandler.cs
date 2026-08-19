@@ -21,7 +21,9 @@ namespace Aplicacion.Command.Fidelizados
 
         public async Task<bool> Handle(ActualizarFidelizadoCommand request, CancellationToken cancellationToken)
         {
-            var fidelizados = await _repositorioGenerico.GetAsync(x => x.Id == request.Id, includeProperties: "InformacionAdicional");
+            var fidelizados = await _repositorioGenerico.GetAsync(
+                x => x.Id == request.Id && (request.CentroVentaId == null || x.CentroVentaId == request.CentroVentaId),
+                includeProperties: "InformacionAdicional");
 
             if (!fidelizados.Any())
                 throw new ApiException() { ExceptionMessage = "Fidelizado no existe", StatusCode = HttpStatusCode.BadRequest };

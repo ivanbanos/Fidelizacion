@@ -3,6 +3,7 @@ using Aplicacion.Command.Premios.Dtos;
 using Aplicacion.Exepciones;
 using Aplicacion.Query.Premios;
 using Aplicacion.Query.Premios.Dtos;
+using Authtentication;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -39,11 +40,13 @@ namespace FidelizacionApi.Controllers
 
 
         [HttpGet("{centroVentaId}/Vigentes")]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(IEnumerable<PremioDTO>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetPremiosVigentes(int centroVentaId, CancellationToken cancellationToken)
         {
             try
             {
+                centroVentaId = HttpContext.ObtenerCentroVentaEfectivo(centroVentaId);
                 return Ok(await _mediator.Send(new ObtenerPremiosPorCentroVentaQuery(centroVentaId), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
@@ -99,11 +102,14 @@ namespace FidelizacionApi.Controllers
         }
 
         [HttpPost("Redimir")]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(RespuestaRedencionPremioDTO), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Redimir(RedencionPremioCommand redimirPremio, CancellationToken cancellationToken)
         {
             try
             {
+                redimirPremio.CentroDeVentaId = HttpContext.ObtenerCentroVentaEfectivo(redimirPremio.CentroDeVentaId);
+                redimirPremio.Usuario = HttpContext.Items["User"] as Guid?;
                 return Ok(await _mediator.Send(redimirPremio, cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)

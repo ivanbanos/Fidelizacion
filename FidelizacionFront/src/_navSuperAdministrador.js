@@ -47,6 +47,11 @@ const _navSuperAdministrador = [
         name: 'Fidelizados',
         to: '/reporte/ReporteFidelizados',
       },
+      {
+        component: CNavItem,
+        name: 'Entregas Isleros',
+        to: '/reporte/ReporteEntregasIsleros',
+      },
     ],
   },
 ]

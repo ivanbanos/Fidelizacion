@@ -15,18 +15,21 @@ namespace Aplicacion.Command.Premios
         private readonly IRepositorioGenerico<CentroVenta> _repositorioCentroVenta;
         private readonly IRepositorioGenerico<Fidelizado> _repositorioFidelizado;
         private readonly IRepositorioGenerico<Premio> _repositorioPremio;
+        private readonly IRepositorioGenerico<Usuario> _repositorioUsuario;
 
-        public RedencionPremioCommandHandler(ILogger<RedencionPremioCommandHandler> logger, 
-                                                IRepositorioGenerico<Redencion> repositorioRedencion, 
-                                                IRepositorioGenerico<CentroVenta> repositorioCentroVenta, 
+        public RedencionPremioCommandHandler(ILogger<RedencionPremioCommandHandler> logger,
+                                                IRepositorioGenerico<Redencion> repositorioRedencion,
+                                                IRepositorioGenerico<CentroVenta> repositorioCentroVenta,
                                                 IRepositorioGenerico<Fidelizado> repositorioFidelizado,
-                                                IRepositorioGenerico<Premio> repositorioPremio)
+                                                IRepositorioGenerico<Premio> repositorioPremio,
+                                                IRepositorioGenerico<Usuario> repositorioUsuario)
         {
             _logger = logger;
             _repositorioRedencion = repositorioRedencion;
             _repositorioCentroVenta = repositorioCentroVenta;
             _repositorioFidelizado = repositorioFidelizado;
             _repositorioPremio = repositorioPremio;
+            _repositorioUsuario = repositorioUsuario;
         }
         public async Task<RespuestaRedencionPremioDTO> Handle(RedencionPremioCommand request, CancellationToken cancellationToken)
         {
@@ -58,7 +61,14 @@ namespace Aplicacion.Command.Premios
             fidelizado.Puntos = fidelizado.Puntos - premio.Puntos * request.Cantidad;
             fidelizado.FechaUltimoReclamo = DateTime.Now;
 
-            var redencion = await _repositorioRedencion.AddAsync(new Redencion(premio.Id, fidelizado.Id, centroVenta.Id));
+            int? usuarioId = null;
+            if (request.Usuario.HasValue)
+            {
+                var usuarios = await _repositorioUsuario.GetAsync(u => u.Guid == request.Usuario);
+                usuarioId = usuarios.FirstOrDefault()?.Id;
+            }
+
+            var redencion = await _repositorioRedencion.AddAsync(new Redencion(premio.Id, fidelizado.Id, centroVenta.Id, premio.Puntos * request.Cantidad, usuarioId));
             await _repositorioFidelizado.UpdateAsync(fidelizado);
 
             return new RespuestaRedencionPremioDTO(premio.Puntos * request.Cantidad, premio.Nombre, request.Cantidad, 
