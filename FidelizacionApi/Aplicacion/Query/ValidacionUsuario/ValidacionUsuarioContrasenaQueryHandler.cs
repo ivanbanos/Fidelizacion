@@ -29,7 +29,8 @@ namespace Aplicacion.Query.ValidacionUsuario
             {
                 throw new ApiException() { ExceptionMessage = "Debe enviar información de inicio de sesión", StatusCode = HttpStatusCode.BadRequest };
             }
-            var usuarios = await _repositorioGenerico.GetAsync(u => u.NombreUsuario.Equals(request.NombreUsuario) && u.CentroVentaId == request.CentroVentaId, includeProperties: "CentroVenta");
+            var usuarios = await _repositorioGenerico.GetAsync(u => u.NombreUsuario.Equals(request.NombreUsuario)
+                && (!request.CentroVentaId.HasValue || u.CentroVentaId == request.CentroVentaId), includeProperties: "CentroVenta");
             var usuario = usuarios.FirstOrDefault();
 
             if (usuario != null && request.Contrasena.VerifyHash(usuario.Contrasena))

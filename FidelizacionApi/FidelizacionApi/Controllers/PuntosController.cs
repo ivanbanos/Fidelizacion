@@ -40,9 +40,18 @@ namespace FidelizacionApi.Controllers
 
         [HttpPost]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        public async Task<bool> Create(AgregarPuntosCommand agregarPuntos, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(AgregarPuntosCommand agregarPuntos, CancellationToken cancellationToken)
         {
-            return await _mediator.Send(agregarPuntos, cancellationToken);
+            _logger.LogInformation("Petición recibida en POST /api/Puntos: {@AgregarPuntos}", agregarPuntos);
+            try
+            {
+                return Ok(await _mediator.Send(agregarPuntos, cancellationToken));
+            }
+            catch (Exception ex) when (ex is not ApiException)
+            {
+                _logger.LogError(ex, "Error mientras se registraban los puntos de la factura {Factura}. Petición: {@AgregarPuntos}", agregarPuntos.Factura, agregarPuntos);
+                return StatusCode(500, "Ocurrió un error mientras se procesaba su petición.");
+            }
         }
     }
 }
