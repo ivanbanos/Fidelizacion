@@ -26,6 +26,12 @@ namespace Aplicacion.Command.Usuarios
 
             var usuario = usuarios.FirstOrDefault();
 
+            var usuariosConMismoNombre = await _repositorioGenerico.GetAsync(u => u.NombreUsuario.Equals(request.NombreUsuario)
+                                                                                && u.CentroVentaId == request.CentroVentaId
+                                                                                && u.Guid != request.Guid);
+            if (usuariosConMismoNombre.Any())
+                throw new ApiException() { ExceptionMessage = "Nombre de usuario ya existe", StatusCode = HttpStatusCode.BadRequest };
+
             usuario.NombreUsuario = request.NombreUsuario;
             usuario.PerfilId = request.PerfilId;
             usuario.CentroVentaId = request.CentroVentaId;

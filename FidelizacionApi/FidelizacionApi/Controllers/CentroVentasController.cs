@@ -1,6 +1,7 @@
 ﻿using Aplicacion.Command.CentroVentas;
 using Aplicacion.Exepciones;
 using Aplicacion.Query.CentroVentas;
+using Aplicacion.Query.CentroVentas.Dtos;
 using Dominio.Entidades;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,21 @@ namespace FidelizacionApi.Controllers
         {
             _logger = logger;
             _mediator = mediator;
+        }
+
+        [HttpGet("Login")]
+        [ProducesResponseType(typeof(IEnumerable<CentroVentaLoginDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetCentroVentasParaLogin(CancellationToken cancellationToken)
+        {
+            try
+            {
+                return Ok(await _mediator.Send(new ObtenerCentroVentasParaLoginQuery(), cancellationToken));
+            }
+            catch (Exception ex) when (ex is not ApiException)
+            {
+                _logger.LogError($"Error mientras se obtenian los centros de venta.", ex);
+                return StatusCode(500, "Ocurrió un error mientras se procesaba su petición.");
+            }
         }
 
         [HttpGet]

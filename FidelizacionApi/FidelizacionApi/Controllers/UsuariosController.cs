@@ -92,11 +92,11 @@ namespace FidelizacionApi.Controllers
         [ProducesResponseType(typeof(AuthenticationInfo), (int)HttpStatusCode.OK)]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType((int)HttpStatusCode.Unauthorized)]
-        public async Task<IActionResult> Authenticate(string nombreUsuario, string contrasena, CancellationToken cancellationToken)
+        public async Task<IActionResult> Authenticate(string nombreUsuario, string contrasena, int? centroVentaId, CancellationToken cancellationToken)
         {
             try
             {
-                return Ok(await _mediator.Send(new ValidacionUsuarioContrasenaQuery(nombreUsuario, contrasena), cancellationToken));
+                return Ok(await _mediator.Send(new ValidacionUsuarioContrasenaQuery(nombreUsuario, contrasena, centroVentaId), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
             {

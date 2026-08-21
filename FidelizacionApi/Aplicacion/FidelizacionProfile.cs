@@ -19,6 +19,7 @@ namespace Aplicacion
         {
             CreateMap<AgregarCentroVentaCommand, CentroVenta>();
             CreateMap<CentroVenta, CentroVentaDto>();
+            CreateMap<CentroVenta, CentroVentaLoginDto>();
             CreateMap<AgregarCompaniaCommand, Compania>();
             CreateMap<Compania, CompaniaDto>();
             CreateMap<AgregarFidelizadoCommand, Fidelizado>()

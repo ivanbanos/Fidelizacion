@@ -1,9 +1,10 @@
 import configData from '../../config.json'
 
-const GetToken = async (username, password) => {
+const GetToken = async (username, password, centroVentaId) => {
   try {
+    const query = centroVentaId ? `?centroVentaId=${centroVentaId}` : ''
     const response = await fetch(
-      configData.SERVER_URL + '/api/Usuarios/' + username + '/' + password,
+      configData.SERVER_URL + '/api/Usuarios/' + username + '/' + password + query,
       {
         method: 'GET',
         mode: 'cors',
