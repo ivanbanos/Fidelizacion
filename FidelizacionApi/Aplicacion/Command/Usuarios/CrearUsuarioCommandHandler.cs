@@ -12,6 +12,8 @@ namespace Aplicacion.Command.Usuarios
 {
     public class CrearUsuarioCommandHandler : IRequestHandler<CrearUsuarioCommand, bool>
     {
+        private const string ContrasenaPorDefecto = "123456";
+
         private readonly ILogger<CrearUsuarioCommandHandler> _logger;
         private readonly IRepositorioGenerico<Usuario> _repositorioGenerico;
         private readonly IMapper _mapper;
@@ -36,7 +38,7 @@ namespace Aplicacion.Command.Usuarios
             {
                 Guid = Guid.NewGuid(),
                 EstadoId = (int)EstadoEnum.Activo,
-                Contrasena = request.NombreUsuario.Hash()
+                Contrasena = ContrasenaPorDefecto.Hash()
             };
 
             await _repositorioGenerico.AddAsync(usuario);
