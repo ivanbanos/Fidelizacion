@@ -16,6 +16,7 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked, cilUser } from '@coreui/icons'
 import ActualizarContrasena from '../../../services/configuraciones/ActualizarContrasena'
+import obtenerRutaInicioSegunPerfil from '../../../utils/obtenerRutaInicioSegunPerfil'
 
 const UpdateContrasena = () => {
   let navigate = useNavigate()
@@ -34,7 +35,7 @@ const UpdateContrasena = () => {
     event.preventDefault()
     if (newContrasena === newContrasenaRepetida) {
       await ActualizarContrasena(newContrasena)
-      navigate('/Dashboard', { replace: true })
+      navigate(obtenerRutaInicioSegunPerfil(), { replace: true })
     } else {
       seterrormessages({ name: 'password', message: 'Contraseña no coinciden' })
     }

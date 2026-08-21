@@ -9,12 +9,13 @@ namespace Aplicacion.Command.Usuarios
         public int PerfilId { get; }
         public int? CentroVentaId { get; }
 
-        public ActualizarUsuarioCommand(Guid guid, 
+        public ActualizarUsuarioCommand(Guid guid,
                         string nombreUsuario,
                         int perfilId,
-                        int centroVentaId)
+                        int? centroVentaId)
         {
             Guid = guid;
+            NombreUsuario = nombreUsuario;
             PerfilId = perfilId;
             CentroVentaId = centroVentaId;
         }

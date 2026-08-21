@@ -21,11 +21,12 @@ namespace Aplicacion.Command.Usuarios
         public async Task<bool> Handle(ActualizarUsuarioCommand request, CancellationToken cancellationToken)
         {
             var usuarios = await _repositorioGenerico.GetAsync(u => u.Guid.Equals(request.Guid));
-            if (usuarios == null)
+            if (!usuarios.Any())
                 throw new ApiException() { ExceptionMessage = "Usuario no existe", StatusCode = HttpStatusCode.BadRequest };
 
             var usuario = usuarios.FirstOrDefault();
 
+            usuario.NombreUsuario = request.NombreUsuario;
             usuario.PerfilId = request.PerfilId;
             usuario.CentroVentaId = request.CentroVentaId;
             await _repositorioGenerico.UpdateAsync(usuario);

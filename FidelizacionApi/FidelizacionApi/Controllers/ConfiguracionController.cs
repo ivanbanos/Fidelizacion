@@ -24,10 +24,12 @@ namespace FidelizacionApi.Controllers
 
         [HttpPut("Contrasena")]
         [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         public async Task<bool> Update(ActualizarContrasenaDto contrasenaDto, CancellationToken cancellationToken)
         {
-            return await _mediator.Send(new ActualizarContrasenaCommand(contrasenaDto.Usuario, contrasenaDto.Contrasena), cancellationToken);
+            var usuarioAutenticado = (Guid)HttpContext.Items["User"];
+            return await _mediator.Send(new ActualizarContrasenaCommand(usuarioAutenticado, contrasenaDto.Contrasena), cancellationToken);
         }
 
         [HttpGet]
