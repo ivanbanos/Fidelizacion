@@ -14,13 +14,13 @@ public class AuthorizeAttribute : Attribute, IAuthorizationFilter
         if (user == null)
         {
             // not logged in
-            context.Result = new JsonResult(new { message = "Unauthorized" }) { StatusCode = StatusCodes.Status401Unauthorized };
+            context.Result = new ObjectResult("Debe iniciar sesión para continuar") { StatusCode = StatusCodes.Status401Unauthorized };
             return;
         }
 
         if (context.HttpContext.Items["Role"] is not int roleId)
         {
-            context.Result = new JsonResult(new { message = "Tu perfil no tiene acceso a esta operación" }) { StatusCode = StatusCodes.Status403Forbidden };
+            context.Result = new ObjectResult("Tu perfil no tiene acceso a esta operación") { StatusCode = StatusCodes.Status403Forbidden };
             return;
         }
 
@@ -34,7 +34,7 @@ public class AuthorizeAttribute : Attribute, IAuthorizationFilter
 
         if (!tieneAcceso)
         {
-            context.Result = new JsonResult(new { message = "Tu perfil no tiene acceso a esta operación" }) { StatusCode = StatusCodes.Status403Forbidden };
+            context.Result = new ObjectResult("Tu perfil no tiene acceso a esta operación") { StatusCode = StatusCodes.Status403Forbidden };
         }
     }
 }

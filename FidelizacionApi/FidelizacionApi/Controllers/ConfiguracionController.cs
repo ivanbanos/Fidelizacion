@@ -3,6 +3,7 @@ using Aplicacion.Exepciones;
 using Aplicacion.Query.Configuraciones;
 using Dominio.Entidades;
 using FidelizacionApi.Dtos.Contrasena;
+using FidelizacionApi.Filtros;
 using Dominio.Common.Enum;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +27,7 @@ namespace FidelizacionApi.Controllers
         [HttpPut("Contrasena")]
         [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [Authtentication.Authorize]
+        [CentroNoVerificable]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Update(ActualizarContrasenaDto contrasenaDto, CancellationToken cancellationToken)
         {

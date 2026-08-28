@@ -87,7 +87,7 @@ namespace FidelizacionApi.Filtros
             _ => null
         };
 
-        private static JsonResult Prohibido(string mensaje) =>
-            new JsonResult(new { message = mensaje }) { StatusCode = StatusCodes.Status403Forbidden };
+        private static ObjectResult Prohibido(string mensaje) =>
+            new ObjectResult(mensaje) { StatusCode = StatusCodes.Status403Forbidden };
     }
 }
