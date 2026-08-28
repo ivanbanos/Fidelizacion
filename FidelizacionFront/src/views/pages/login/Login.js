@@ -1,5 +1,5 @@
 import { React, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   CButton,
   CCard,
@@ -9,13 +9,15 @@ import {
   CContainer,
   CForm,
   CFormInput,
+  CFormSelect,
   CInputGroup,
   CInputGroupText,
   CRow,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilLockLocked, cilUser } from '@coreui/icons'
+import { cilBuilding, cilLockLocked, cilUser } from '@coreui/icons'
 import GetToken from '../../../services/Autenticacion/GetToken'
+import obtenerRutaInicioSegunPerfil from '../../../utils/obtenerRutaInicioSegunPerfil'
 
 const Login = () => {
   let navigate = useNavigate()
@@ -27,32 +29,57 @@ const Login = () => {
   const [errorMessages, seterrormessages] = useState({})
   const [first_name, setfirst_name] = useState()
   const [password, setPassword] = useState()
+  const [centrosVenta, setCentrosVenta] = useState([])
+  const [centroVentaId, setCentroVentaId] = useState('')
+
+  const limpiarCentroVenta = () => {
+    setCentrosVenta([])
+    setCentroVentaId('')
+  }
+
   const handleFirstNameChange = (event) => {
     setfirst_name(event.target.value)
+    limpiarCentroVenta()
   }
   const handlePasswordChange = (event) => {
     setPassword(event.target.value)
+    limpiarCentroVenta()
   }
+  const handleCentroVentaChange = (event) => {
+    setCentroVentaId(event.target.value)
+  }
+
   const handleSubmit = async (event) => {
     //Prevent page reload
     event.preventDefault()
-    const token = await GetToken(first_name, password)
-    // Compare user info
-    if (token) {
+
+    if (centrosVenta.length > 0 && !centroVentaId) {
+      seterrormessages({ name: 'centroVenta', message: 'Seleccione su centro de venta' })
+      return
+    }
+
+    const resultado = await GetToken(first_name, password, centroVentaId)
+
+    if (resultado.autenticado) {
+      const token = resultado.token
       localStorage.setItem('token', token.token)
       localStorage.setItem('perfil', token.perfil)
       localStorage.setItem('idUsuario', token.idUsuario)
       localStorage.setItem('idCentroVenta', token.idCentroVenta)
       localStorage.setItem('idCompania', token.idCompania)
-      if (token.perfil < 3) {
-        navigate('/Dashboard', { replace: true })
-      } else {
-        navigate('/companias', { replace: true })
-      }
-    } else {
-      // Username not found
-      seterrormessages({ name: 'password', message: 'Username or Password incorrect' })
+      navigate(obtenerRutaInicioSegunPerfil(), { replace: true })
+      return
     }
+
+    if (resultado.requiereCentroVenta) {
+      setCentrosVenta(resultado.centrosVenta)
+      setCentroVentaId('')
+      seterrormessages({ name: 'centroVenta', message: resultado.mensaje })
+      return
+    }
+
+    limpiarCentroVenta()
+    seterrormessages({ name: 'password', message: resultado.mensaje })
   }
 
   return (
@@ -91,6 +118,25 @@ const Login = () => {
                         onChange={handlePasswordChange}
                       />
                     </CInputGroup>
+                    {centrosVenta.length > 0 && (
+                      <CInputGroup className="mb-4">
+                        <CInputGroupText>
+                          <CIcon icon={cilBuilding} />
+                        </CInputGroupText>
+                        <CFormSelect
+                          name="centroVenta"
+                          value={centroVentaId}
+                          onChange={handleCentroVentaChange}
+                        >
+                          <option value="">Seleccione su centro de venta</option>
+                          {centrosVenta.map((centroVenta) => (
+                            <option key={centroVenta.id} value={centroVenta.id}>
+                              {centroVenta.nombre}
+                            </option>
+                          ))}
+                        </CFormSelect>
+                      </CInputGroup>
+                    )}
                     <CRow>
                       <CCol xs={6}>
                         <CButton

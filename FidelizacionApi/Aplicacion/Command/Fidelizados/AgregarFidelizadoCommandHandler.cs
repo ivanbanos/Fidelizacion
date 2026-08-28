@@ -27,12 +27,16 @@ namespace Aplicacion.Command.Fidelizados
 
         public async Task<bool> Handle(AgregarFidelizadoCommand request, CancellationToken cancellationToken)
         {
-            var usuarios = await _repositorioGenericoUsuario.GetAsync(u => u.Guid.Equals(request.Usuario) 
-                                                                            && u.CentroVentaId == request.CentroVentaId);
+            var usuarios = await _repositorioGenericoUsuario.GetAsync(u => u.Guid.Equals(request.UsuarioActuante));
             var usuario = usuarios.FirstOrDefault();
             if (usuario == null)
             {
-                throw new ApiException() { ExceptionMessage = "Usuario no existe", StatusCode = HttpStatusCode.BadRequest };
+                throw new ApiException() { ExceptionMessage = "No se pudo identificar al usuario de la sesión", StatusCode = HttpStatusCode.Unauthorized };
+            }
+
+            if (usuario.CentroVentaId.HasValue && usuario.CentroVentaId != request.CentroVentaId)
+            {
+                throw new ApiException() { ExceptionMessage = "No puede registrar fidelizados en otro centro de venta", StatusCode = HttpStatusCode.Forbidden };
             }
             var fidelizados = await _repositorioGenerico
                                         .GetAsync(f => f.Documento.Equals(request.Documento) 
@@ -48,7 +52,6 @@ namespace Aplicacion.Command.Fidelizados
             fidelizado.EstadoId = (int)EstadoEnum.Activo;
             fidelizado.FechaCreacion = DateTime.Now;
             fidelizado.InformacionAdicional.UsuarioId = usuario.Id;
-            fidelizado.Contrasena = request.Documento.Hash();
 
             await _repositorioGenerico.AddAsync(fidelizado);
             return true;

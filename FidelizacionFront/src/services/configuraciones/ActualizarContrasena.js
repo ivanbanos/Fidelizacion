@@ -1,11 +1,10 @@
 import configData from '../../config.json'
 
-const ActualizarContrasena = async (contrasenaNueva) => {
+const ActualizarContrasena = async (contrasenaActual, contrasenaNueva) => {
   try {
     const token = localStorage.getItem('token')
-    const usuarioId = localStorage.getItem('idUsuario')
     const body = {
-      usuario: usuarioId,
+      contrasenaActual: contrasenaActual,
       contrasena: contrasenaNueva,
     }
     const response = await fetch(configData.SERVER_URL + '/api/Configuracion/Contrasena', {

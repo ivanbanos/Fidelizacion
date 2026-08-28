@@ -11,6 +11,7 @@ namespace Dominio.Entidades
 
         public Usuario(string nombreUsuario, int perfilId, int? centroVentaId)
         {
+            Guid = System.Guid.NewGuid();
             NombreUsuario = nombreUsuario;
             PerfilId = perfilId;
             CentroVentaId = centroVentaId;

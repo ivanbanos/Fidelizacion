@@ -1,28 +1,53 @@
 import configData from '../../config.json'
 
-const GetToken = async (username, password) => {
+const leerCuerpo = async (response) => {
+  const texto = await response.text()
   try {
-    const response = await fetch(
-      configData.SERVER_URL + '/api/Usuarios/' + username + '/' + password,
-      {
-        method: 'GET',
-        mode: 'cors',
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          accept: 'text/plain',
-          'sec-fetch-mode': 'cors',
-          'Access-Control-Allow-Headers': 'Content-Type',
-          'Access-Control-Allow-Methods': 'OPTIONS,POST,GET',
-        },
-      },
-    )
-    if (response.status == 200) {
-      let json = await response.json()
-      return json
+    return JSON.parse(texto)
+  } catch (error) {
+    return texto
+  }
+}
+
+const GetToken = async (username, password, centroVentaId) => {
+  try {
+    const cuerpo = { nombreUsuario: username, contrasena: password }
+    if (centroVentaId) {
+      cuerpo.centroVentaId = Number(centroVentaId)
     }
-    return null
-    // eslint-disable-next-line prettier/prettier
-  } catch (error) { }
+    const response = await fetch(configData.SERVER_URL + '/api/Usuarios/Autenticar', {
+      method: 'POST',
+      mode: 'cors',
+      headers: {
+        'Content-Type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify(cuerpo),
+    })
+
+    const contenido = await leerCuerpo(response)
+
+    if (response.status === 200) {
+      return { autenticado: true, token: contenido }
+    }
+
+    if (response.status === 409 && contenido && contenido.centrosVenta) {
+      return {
+        autenticado: false,
+        requiereCentroVenta: true,
+        centrosVenta: contenido.centrosVenta,
+        mensaje: contenido.mensaje,
+      }
+    }
+
+    return {
+      autenticado: false,
+      mensaje:
+        typeof contenido === 'string' && contenido ? contenido : 'No fue posible iniciar sesión',
+    }
+  } catch (error) {
+    return { autenticado: false, mensaje: 'No fue posible conectarse con el servidor' }
+  }
 }
 
 export default GetToken

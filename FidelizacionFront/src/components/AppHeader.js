@@ -17,27 +17,43 @@ import { cilAccountLogout, cilMenu } from '@coreui/icons'
 import { AppBreadcrumb } from './index'
 import { logo } from 'src/assets/brand/logo'
 import { AppHeaderDropdown } from './header/index'
+import obtenerRutaInicioSegunPerfil from 'src/utils/obtenerRutaInicioSegunPerfil'
 
 const AppHeader = () => {
+  const rutaInicio = obtenerRutaInicioSegunPerfil()
+  const esIslero = localStorage.getItem('perfil') === '5'
+
   const dispatch = useDispatch()
   const sidebarShow = useSelector((state) => state.sidebarShow)
 
   return (
     <CHeader position="sticky" className="mb-4">
       <CContainer fluid>
-        <CHeaderToggler
-          className="ps-1"
-          onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
-        >
-          <CIcon icon={cilMenu} size="lg" />
-        </CHeaderToggler>
-        <CHeaderBrand className="mx-auto d-md-none" to="/">
-          <CIcon icon={logo} height={48} alt="Logo" />
-        </CHeaderBrand>
+        {!esIslero && (
+          <CHeaderToggler
+            className="ps-1"
+            onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
+          >
+            <CIcon icon={cilMenu} size="lg" />
+          </CHeaderToggler>
+        )}
+        {esIslero ? (
+          <CHeaderBrand className="me-auto" to={rutaInicio}>
+            <img
+              height={40}
+              src={require('src/assets/images/sigesLogo.jpeg')}
+              alt="SIGES Soluciones"
+            />
+          </CHeaderBrand>
+        ) : (
+          <CHeaderBrand className="mx-auto d-md-none" to={rutaInicio}>
+            <CIcon icon={logo} height={48} alt="Logo" />
+          </CHeaderBrand>
+        )}
         <CHeaderNav className="d-none d-md-flex me-auto">
           <CNavItem>
-            <CNavLink to="/dashboard" component={NavLink}>
-              Dashboard
+            <CNavLink to={rutaInicio} component={NavLink}>
+              {esIslero ? 'Inicio' : 'Dashboard'}
             </CNavLink>
           </CNavItem>
         </CHeaderNav>

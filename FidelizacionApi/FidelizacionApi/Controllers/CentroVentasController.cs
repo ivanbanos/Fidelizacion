@@ -2,6 +2,7 @@
 using Aplicacion.Exepciones;
 using Aplicacion.Query.CentroVentas;
 using Dominio.Entidades;
+using Dominio.Common.Enum;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -24,6 +25,7 @@ namespace FidelizacionApi.Controllers
         [HttpGet]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<CentroVenta>), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> GetCentroVentas(CancellationToken cancellationToken)
         {
             try
@@ -39,6 +41,7 @@ namespace FidelizacionApi.Controllers
 
         [HttpGet("{id}")]
         [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> GetCentroVenta(int id, CancellationToken cancellationToken)
         {
             try
@@ -55,6 +58,7 @@ namespace FidelizacionApi.Controllers
         [HttpGet("Compania/{id}")]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<CentroVenta>), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> GetCentroVentasPorCompania(int id, CancellationToken cancellationToken)
         {
             try
@@ -71,6 +75,7 @@ namespace FidelizacionApi.Controllers
         [HttpPut]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador)]
         public async Task<IActionResult> Put(ActualizarCentroVentaCommand centroVenta, CancellationToken cancellationToken)
         {
             try
@@ -87,6 +92,7 @@ namespace FidelizacionApi.Controllers
         [HttpPost]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador)]
         public async Task<IActionResult> Create(AgregarCentroVentaCommand centroVenta, CancellationToken cancellationToken)
         {
             try
@@ -103,6 +109,7 @@ namespace FidelizacionApi.Controllers
         [HttpDelete("{id}")]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador)]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
             try

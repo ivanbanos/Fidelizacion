@@ -39,6 +39,7 @@ namespace FidelizacionApi.Controllers
 
 
         [HttpGet("{centroVentaId}/Vigentes")]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(IEnumerable<PremioDTO>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetPremiosVigentes(int centroVentaId, CancellationToken cancellationToken)
         {
@@ -99,6 +100,7 @@ namespace FidelizacionApi.Controllers
         }
 
         [HttpPost("Redimir")]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [ProducesResponseType(typeof(RespuestaRedencionPremioDTO), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Redimir(RedencionPremioCommand redimirPremio, CancellationToken cancellationToken)
         {

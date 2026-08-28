@@ -24,6 +24,20 @@ namespace Datos.Common
             return entity;
         }
 
+        public T PrepararAgregado(T entity)
+        {
+            if (entity != null)
+                _context.Set<T>().Add(entity);
+
+            return entity;
+        }
+
+        public void PrepararActualizacion(T entity)
+        {
+            if (entity != null)
+                _context.Set<T>().Update(entity);
+        }
+
         public async Task DeleteAsync(T entity)
         {
             if (entity != null)

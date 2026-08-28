@@ -22,10 +22,10 @@ namespace Aplicacion.Command.Usuarios
         public async Task<bool> Handle(EliminarUsuarioCommand request, CancellationToken cancellationToken)
         {
             var usuarios = await _repositorioGenerico.GetAsync(u => u.Guid.Equals(request.Usuario));
-            if (usuarios == null)
+            if (!usuarios.Any())
                 throw new ApiException() { ExceptionMessage = "Usuario no existe", StatusCode = HttpStatusCode.BadRequest };
 
-            var usuario = usuarios.FirstOrDefault();
+            var usuario = usuarios.First();
 
             usuario.EstadoId = (int)EstadoEnum.Inactivo;
             await _repositorioGenerico.UpdateAsync(usuario);

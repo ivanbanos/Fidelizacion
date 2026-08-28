@@ -1,4 +1,4 @@
-using Aplicacion;
+﻿using Aplicacion;
 using Aplicacion.Authtentication;
 using Authtentication;
 using Datos;
@@ -49,6 +49,8 @@ builder.Services.AddSingleton<IAuthentication, JWTAuthentication>();
 builder.Services.AddMvc(opt =>
 {
     opt.Filters.Add(new ApiExceptionFilter());
+    opt.Filters.Add(new CentroVentaIsleroFilter());
+    opt.Filters.Add(new UsuarioActuanteFilter());
 });
 
 builder.Services.AddCors(p => p.AddPolicy("corsapp", builder =>

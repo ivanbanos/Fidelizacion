@@ -22,6 +22,67 @@ namespace Datos.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
 
+            modelBuilder.Entity("Dominio.Dtos.FidelizadoDto", b =>
+                {
+                    b.Property<string>("Celular")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CiudadId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EstadoId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Estrato")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NombreCiudad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NumeroHijos")
+                        .HasColumnType("int");
+
+                    b.Property<float>("PorcentajePuntos")
+                        .HasColumnType("real");
+
+                    b.Property<int?>("ProfesionId")
+                        .HasColumnType("int");
+
+                    b.Property<float?>("Puntos")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("PuntosReservados")
+                        .HasColumnType("real");
+
+                    b.Property<int>("SexoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Telefono")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TipoDocumentoId")
+                        .HasColumnType("int");
+
+                    b.ToView(null);
+                });
+
             modelBuilder.Entity("Dominio.Entidades.CentroVenta", b =>
                 {
                     b.Property<int>("Id")
@@ -8524,6 +8585,11 @@ namespace Datos.Migrations
                         {
                             Id = 4,
                             Nombre = "Fidelizador"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Nombre = "Islero"
                         });
                 });
 
@@ -8651,11 +8717,19 @@ namespace Datos.Migrations
                     b.Property<int>("PremioId")
                         .HasColumnType("int");
 
+                    b.Property<float>("PuntosConsumidos")
+                        .HasColumnType("real");
+
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("FidelizadoId");
 
                     b.HasIndex("PremioId");
+
+                    b.HasIndex("UsuarioId");
 
                     b.ToTable("Redencion");
                 });
@@ -8801,7 +8875,7 @@ namespace Datos.Migrations
                             Id = 1,
                             Contrasena = "$2a$11$VLwdQFPB4zzuVjRkDwm8a.AhZ8Yw6w.00YWRxwxGx5kuYQeLmRv6e",
                             EstadoId = 1,
-                            Guid = new Guid("6b215857-7cac-41e9-8ffa-3f8a72c3e932"),
+                            Guid = new Guid("feaa5bef-c05c-46b4-8c53-cbb3686453e3"),
                             NombreUsuario = "Arthur",
                             PerfilId = 1
                         });
@@ -8976,9 +9050,16 @@ namespace Datos.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("Dominio.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Fidelizado");
 
                     b.Navigation("Premio");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Dominio.Entidades.Usuario", b =>

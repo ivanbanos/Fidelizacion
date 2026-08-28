@@ -4,6 +4,7 @@ import { CContainer, CSpinner } from '@coreui/react'
 
 // routes config
 import routes from '../routes'
+import obtenerRutaInicioSegunPerfil from '../utils/obtenerRutaInicioSegunPerfil'
 
 const AppContent = () => {
   return (
@@ -23,7 +24,7 @@ const AppContent = () => {
               )
             )
           })}
-          <Route path="/" element={<Navigate to="dashboard" replace />} />
+          <Route path="/" element={<Navigate to={obtenerRutaInicioSegunPerfil()} replace />} />
         </Routes>
       </Suspense>
     </CContainer>

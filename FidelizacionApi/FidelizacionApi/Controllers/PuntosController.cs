@@ -1,6 +1,7 @@
 ﻿using Aplicacion.Command.Puntos;
 using Aplicacion.Exepciones;
 using Aplicacion.Query.Facturas;
+using FidelizacionApi.Filtros;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -9,6 +10,9 @@ namespace FidelizacionApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authtentication.Authorize]
+    [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
+    [CentroNoVerificable]
     public class PuntosController : Controller
     {
         private readonly ILogger<PuntosController> _logger;
@@ -40,9 +44,17 @@ namespace FidelizacionApi.Controllers
 
         [HttpPost]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
-        public async Task<bool> Create(AgregarPuntosCommand agregarPuntos, CancellationToken cancellationToken)
+        public async Task<IActionResult> Create(AgregarPuntosCommand agregarPuntos, CancellationToken cancellationToken)
         {
-            return await _mediator.Send(agregarPuntos, cancellationToken);
+            try
+            {
+                return Ok(await _mediator.Send(agregarPuntos, cancellationToken));
+            }
+            catch (Exception ex) when (ex is not ApiException)
+            {
+                _logger.LogError($"Error mientras se registraban los puntos de la factura {agregarPuntos?.Factura}.", ex);
+                return StatusCode(500, "Ocurrió un error mientras se procesaba su petición.");
+            }
         }
     }
 }

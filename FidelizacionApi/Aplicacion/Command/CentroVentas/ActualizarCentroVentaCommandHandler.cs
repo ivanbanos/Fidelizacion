@@ -22,10 +22,13 @@ namespace Aplicacion.Command.CentroVentas
         {
             var centroVentas = await _repositorioGenerico.GetAsync(x => x.Id == request.Id);
 
-            if (centroVentas == null)
+            if (!centroVentas.Any())
                 throw new ApiException() { ExceptionMessage = "Centro de venta no existe", StatusCode = HttpStatusCode.BadRequest };
 
-            var centroVenta = centroVentas.FirstOrDefault();
+            if (request.ValorPorPunto <= 0)
+                throw new ApiException() { ExceptionMessage = "El valor por punto debe ser mayor a cero", StatusCode = HttpStatusCode.BadRequest };
+
+            var centroVenta = centroVentas.First();
 
             centroVenta.Nit = request.Nit;
             centroVenta.Nombre = request.Nombre;

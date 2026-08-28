@@ -1,8 +1,10 @@
-﻿using AutoMapper;
+﻿using Aplicacion.Exepciones;
+using AutoMapper;
 using Datos.Common;
 using Dominio.Entidades;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.Net;
 
 namespace Aplicacion.Command.CentroVentas
 {
@@ -23,6 +25,9 @@ namespace Aplicacion.Command.CentroVentas
 
         public async Task<bool> Handle(AgregarCentroVentaCommand request, CancellationToken cancellationToken)
         {
+            if (request.ValorPorPunto <= 0)
+                throw new ApiException() { ExceptionMessage = "El valor por punto debe ser mayor a cero", StatusCode = HttpStatusCode.BadRequest };
+
             var centroDeVenta = _mapper.Map<CentroVenta>(request);
             await _repositorioGenerico.AddAsync(centroDeVenta);
             return true;

@@ -2,8 +2,11 @@
 using Aplicacion.Exepciones;
 using Aplicacion.Query.Usuarios;
 using Aplicacion.Query.ValidacionUsuario;
+using Aplicacion.Query.ValidacionUsuario.Dtos;
 using Dominio.Autenticacion;
+using Dominio.Common.Enum;
 using Dominio.Entidades;
+using FidelizacionApi.Dtos.Usuarios;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +28,8 @@ namespace FidelizacionApi.Controllers
         }
 
         [HttpPost]
+        [Authtentication.Authorize]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Create(CrearUsuarioCommand usuario, CancellationToken cancellationToken)
         {
@@ -42,6 +47,7 @@ namespace FidelizacionApi.Controllers
         [HttpGet]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<Usuario>), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> GetUsuario(CancellationToken cancellationToken)
         {
             try
@@ -55,14 +61,15 @@ namespace FidelizacionApi.Controllers
             }
         }
 
-        [HttpGet("CentroVenta/{id}")]
+        [HttpGet("CentroVenta/{centroVentaId}")]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<Usuario>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUsuariosPorCentroVenta(int id, CancellationToken cancellationToken)
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
+        public async Task<IActionResult> GetUsuariosPorCentroVenta(int centroVentaId, CancellationToken cancellationToken)
         {
             try
             {
-                return Ok(await _mediator.Send(new ObtenerUsuariosPorCentroVentaQuery(id), cancellationToken));
+                return Ok(await _mediator.Send(new ObtenerUsuariosPorCentroVentaQuery(centroVentaId), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
             {
@@ -74,6 +81,7 @@ namespace FidelizacionApi.Controllers
         [HttpGet("Compania/{id}")]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<Usuario>), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> GetUsuariosPorCompania(int id, CancellationToken cancellationToken)
         {
             try
@@ -96,7 +104,26 @@ namespace FidelizacionApi.Controllers
         {
             try
             {
-                return Ok(await _mediator.Send(new ValidacionUsuarioContrasenaQuery(nombreUsuario, contrasena), cancellationToken));
+                return Ok(await _mediator.Send(new ValidacionUsuarioContrasenaQuery(nombreUsuario, contrasena, contratoLegado: true), cancellationToken));
+            }
+            catch (Exception ex) when (ex is not ApiException)
+            {
+                _logger.LogError($"Error mientras se autenticaba el usuario.", ex);
+                return StatusCode(500, "Ocurrió un error mientras se procesaba su petición.");
+            }
+        }
+
+        [HttpPost("Autenticar")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(AuthenticationInfo), (int)HttpStatusCode.OK)]
+        [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType((int)HttpStatusCode.Unauthorized)]
+        [ProducesResponseType(typeof(LoginAmbiguoDto), (int)HttpStatusCode.Conflict)]
+        public async Task<IActionResult> Autenticar(AutenticarUsuarioDto autenticacion, CancellationToken cancellationToken)
+        {
+            try
+            {
+                return Ok(await _mediator.Send(new ValidacionUsuarioContrasenaQuery(autenticacion.NombreUsuario, autenticacion.Contrasena, autenticacion.CentroVentaId), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
             {
@@ -108,6 +135,7 @@ namespace FidelizacionApi.Controllers
         [HttpPut]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> Update(ActualizarUsuarioCommand usuario, CancellationToken cancellationToken)
         {
             try
@@ -124,6 +152,7 @@ namespace FidelizacionApi.Controllers
         [HttpDelete("{usuario}")]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
+        [Authtentication.PerfilesPermitidos((int)PerfilEnum.SuperAdministrador, (int)PerfilEnum.Administrador, (int)PerfilEnum.Supervisor)]
         public async Task<IActionResult> Delete(Guid usuario, CancellationToken cancellationToken)
         {
             try

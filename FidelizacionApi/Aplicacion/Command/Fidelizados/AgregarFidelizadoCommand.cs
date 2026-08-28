@@ -1,8 +1,9 @@
-﻿using MediatR;
+﻿using Aplicacion.Common;
+using MediatR;
 
 namespace Aplicacion.Command.Fidelizados
 {
-    public class AgregarFidelizadoCommand : IRequest<bool>
+    public class AgregarFidelizadoCommand : IRequest<bool>, IComandoConUsuarioActuante
     {
         public string Documento { get; set; }
         public int TipoDocumentoId { get; set; }
@@ -17,7 +18,7 @@ namespace Aplicacion.Command.Fidelizados
         public int SexoId { get; set; }
         public int CiudadId { get; set; }
         public int? ProfesionId { get; set; }
-        public Guid Usuario { get; }
+        public Guid UsuarioActuante { get; set; }
 
         public AgregarFidelizadoCommand(string documento, 
             int tipoDocumentoId, 
@@ -31,8 +32,7 @@ namespace Aplicacion.Command.Fidelizados
             int? numeroHijos, 
             int sexoId, 
             int ciudadId, 
-            int? profesionId, 
-            Guid usuario)
+            int? profesionId)
         {
             Documento = documento;
             TipoDocumentoId = tipoDocumentoId;
@@ -47,7 +47,6 @@ namespace Aplicacion.Command.Fidelizados
             SexoId = sexoId;
             CiudadId = ciudadId;
             ProfesionId = profesionId;
-            Usuario = usuario;
         }
     }
 }

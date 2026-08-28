@@ -12,38 +12,29 @@ namespace Aplicacion.Command.Contrasena
     {
         private readonly ILogger<ActualizarContrasenaCommandHandler> _logger;
         private readonly IRepositorioGenerico<Usuario> _repositorioGenerico;
-        private readonly IRepositorioGenerico<Fidelizado> _repositorioGenericoFidelizado;
 
-        public ActualizarContrasenaCommandHandler(ILogger<ActualizarContrasenaCommandHandler> logger, IRepositorioGenerico<Usuario> repositorioGenerico, IRepositorioGenerico<Fidelizado> repositorioGenericoFidelizado)
+        public ActualizarContrasenaCommandHandler(ILogger<ActualizarContrasenaCommandHandler> logger, IRepositorioGenerico<Usuario> repositorioGenerico)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _repositorioGenerico = repositorioGenerico ?? throw new ArgumentNullException(nameof(repositorioGenerico));
-            _repositorioGenericoFidelizado = repositorioGenericoFidelizado ?? throw new ArgumentNullException(nameof(repositorioGenericoFidelizado));
         }
 
         public async Task<bool> Handle(ActualizarContrasenaCommand request, CancellationToken cancellationToken)
         {
+            if (string.IsNullOrEmpty(request.ContrasenaActual) || string.IsNullOrEmpty(request.Contrasena))
+                throw new ApiException() { ExceptionMessage = "Debe enviar la contraseña actual y la nueva", StatusCode = HttpStatusCode.BadRequest };
+
             var usuarios = await _repositorioGenerico.GetAsync(u => u.Guid.Equals(request.Usuario));
-            if (usuarios.Any())
-            {
-                var usuario = usuarios.FirstOrDefault();
-                if (usuario == null)
-                    throw new ApiException() { ExceptionMessage = "Usuario no existe", StatusCode = HttpStatusCode.BadRequest };
+            if (!usuarios.Any())
+                throw new ApiException() { ExceptionMessage = "Usuario no existe", StatusCode = HttpStatusCode.BadRequest };
 
-                usuario.Contrasena = request.Contrasena.Hash();
-                await _repositorioGenerico.UpdateAsync(usuario);
-                return true;
-            }
+            var usuario = usuarios.First();
 
-            var fidelizados = await _repositorioGenericoFidelizado.GetAsync(f => f.Guid.Equals(request.Usuario));
+            if (!request.ContrasenaActual.VerifyHash(usuario.Contrasena))
+                throw new ApiException() { ExceptionMessage = "La contraseña actual no es correcta", StatusCode = HttpStatusCode.Forbidden };
 
-            if (fidelizados == null)
-                throw new ApiException() { ExceptionMessage = "Fidelizado no existe", StatusCode = HttpStatusCode.BadRequest };
-
-            var fidelizado = fidelizados.FirstOrDefault();
-
-            fidelizado.Contrasena = request.Contrasena.Hash();
-            await _repositorioGenericoFidelizado.UpdateAsync(fidelizado);
+            usuario.Contrasena = request.Contrasena.Hash();
+            await _repositorioGenerico.UpdateAsync(usuario);
 
             return true;
         }

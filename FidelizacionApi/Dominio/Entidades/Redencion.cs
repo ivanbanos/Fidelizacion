@@ -9,13 +9,18 @@
         public Fidelizado Fidelizado { get; set; }
         public int CentroVentaId { get; set; }
         public DateTime FechaRedencion { get; set; }
+        public int? UsuarioId { get; set; }
+        public Usuario? Usuario { get; set; }
+        public float PuntosConsumidos { get; set; }
 
-        public Redencion(int premioId, int fidelizadoId, int centroVentaId)
+        public Redencion(int premioId, int fidelizadoId, int centroVentaId, float puntosConsumidos, int? usuarioId = null)
         {
             PremioId = premioId;
             FidelizadoId = fidelizadoId;
             CentroVentaId = centroVentaId;
             FechaRedencion = DateTime.Now;
+            UsuarioId = usuarioId;
+            PuntosConsumidos = puntosConsumidos;
         }
 
     }

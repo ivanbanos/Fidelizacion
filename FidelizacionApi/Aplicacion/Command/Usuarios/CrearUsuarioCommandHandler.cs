@@ -12,6 +12,8 @@ namespace Aplicacion.Command.Usuarios
 {
     public class CrearUsuarioCommandHandler : IRequestHandler<CrearUsuarioCommand, bool>
     {
+        public const string ContrasenaPorDefecto = "123456";
+
         private readonly ILogger<CrearUsuarioCommandHandler> _logger;
         private readonly IRepositorioGenerico<Usuario> _repositorioGenerico;
         private readonly IMapper _mapper;
@@ -27,15 +29,14 @@ namespace Aplicacion.Command.Usuarios
 
         public async Task<bool> Handle(CrearUsuarioCommand request, CancellationToken cancellationToken)
         {
-            var usuarios = await _repositorioGenerico.GetAsync(u => u.NombreUsuario.Equals(request.NombreUsuario) 
-                                                                    && u.CentroVentaId == request.CentroVentaId);
+            var usuarios = await _repositorioGenerico.GetAsync(u => u.NombreUsuario.Equals(request.NombreUsuario));
             if(usuarios.Any())
                 throw new ApiException() { ExceptionMessage = "Nombre de usuario ya existe", StatusCode = HttpStatusCode.BadRequest };
 
             var usuario = new Usuario(request.NombreUsuario, request.Perfil, request.CentroVentaId)
             {
                 EstadoId = (int)EstadoEnum.Activo,
-                Contrasena = request.NombreUsuario.Hash()
+                Contrasena = ContrasenaPorDefecto.Hash()
             };
 
             await _repositorioGenerico.AddAsync(usuario);

@@ -12,6 +12,8 @@ namespace Datos.Common
         Task<IEnumerable<T>> ExecuteStoredProcedure(string stroredProcedure, IDictionary<string, object> parameters);
         Task<T> AddAsync(T entity);
         Task UpdateAsync(T entity);
+        T PrepararAgregado(T entity);
+        void PrepararActualizacion(T entity);
         Task DeleteAsync(T entity);
     }
 }

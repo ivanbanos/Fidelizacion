@@ -15,13 +15,17 @@ namespace Aplicacion.Command.Premios
         private readonly IRepositorioGenerico<CentroVenta> _repositorioCentroVenta;
         private readonly IRepositorioGenerico<Fidelizado> _repositorioFidelizado;
         private readonly IRepositorioGenerico<Premio> _repositorioPremio;
+        private readonly IRepositorioGenerico<Usuario> _repositorioUsuario;
+        private readonly IUnidadDeTrabajo _unidadDeTrabajo;
 
         public RedencionPremioCommandHandler(ILogger<RedencionPremioCommandHandler> logger, 
                                                 IRepositorioGenerico<Redencion> repositorioRedencion, 
                                                 IRepositorioGenerico<CentroVenta> repositorioCentroVenta, 
                                                 IRepositorioGenerico<Fidelizado> repositorioFidelizado,
-                                                IRepositorioGenerico<Premio> repositorioPremio)
+                                                IRepositorioGenerico<Premio> repositorioPremio, IRepositorioGenerico<Usuario> repositorioUsuario, IUnidadDeTrabajo unidadDeTrabajo)
         {
+            _repositorioUsuario = repositorioUsuario ?? throw new ArgumentNullException(nameof(repositorioUsuario));
+            _unidadDeTrabajo = unidadDeTrabajo ?? throw new ArgumentNullException(nameof(unidadDeTrabajo));
             _logger = logger;
             _repositorioRedencion = repositorioRedencion;
             _repositorioCentroVenta = repositorioCentroVenta;
@@ -50,18 +54,24 @@ namespace Aplicacion.Command.Premios
             if (!premios.Any())
                 throw new ApiException() { ExceptionMessage = "Premio no existe", StatusCode = HttpStatusCode.BadRequest };
 
-            var premio = premios.FirstOrDefault();
+            var premio = premios.First();
+
+            var usuarios = await _repositorioUsuario.GetAsync(u => u.Guid == request.UsuarioActuante);
+            var usuarioQueEntrega = usuarios.FirstOrDefault();
 
             if (fidelizado.Puntos < premio.Puntos * request.Cantidad)
                 throw new ApiException() { ExceptionMessage = "No cuenta con la cantidad de puntos necesarios para el reclamo", StatusCode = HttpStatusCode.BadRequest };
 
-            fidelizado.Puntos = fidelizado.Puntos - premio.Puntos * request.Cantidad;
+            var puntosConsumidos = premio.Puntos * request.Cantidad;
+
+            fidelizado.Puntos = fidelizado.Puntos - puntosConsumidos;
             fidelizado.FechaUltimoReclamo = DateTime.Now;
 
-            var redencion = await _repositorioRedencion.AddAsync(new Redencion(premio.Id, fidelizado.Id, centroVenta.Id));
-            await _repositorioFidelizado.UpdateAsync(fidelizado);
+            var redencion = _repositorioRedencion.PrepararAgregado(new Redencion(premio.Id, fidelizado.Id, centroVenta.Id, puntosConsumidos, usuarioQueEntrega?.Id));
+            _repositorioFidelizado.PrepararActualizacion(fidelizado);
+            await _unidadDeTrabajo.GuardarCambiosAsync(cancellationToken);
 
-            return new RespuestaRedencionPremioDTO(premio.Puntos * request.Cantidad, premio.Nombre, request.Cantidad, 
+            return new RespuestaRedencionPremioDTO(puntosConsumidos, premio.Nombre, request.Cantidad, 
                                                 redencion.FechaRedencion.ToString("dd/MM/yyyy, HH:mm:ss"), centroVenta.Ciudad.Nombre, centroVenta.Nombre, 
                                                 fidelizado.Documento, fidelizado.Nombre, fidelizado.Puntos.Value);
         }

@@ -16,12 +16,18 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked, cilUser } from '@coreui/icons'
 import ActualizarContrasena from '../../../services/configuraciones/ActualizarContrasena'
+import obtenerRutaInicioSegunPerfil from '../../../utils/obtenerRutaInicioSegunPerfil'
 
 const UpdateContrasena = () => {
   let navigate = useNavigate()
   const [errorMessages, seterrormessages] = useState({})
+  const [contrasenaActual, setContrasenaActual] = useState()
   const [newContrasena, setNewContrasena] = useState()
   const [newContrasenaRepetida, setNewContrasenaRepetida] = useState()
+
+  const handleContrasenaActualChange = (event) => {
+    setContrasenaActual(event.target.value)
+  }
 
   const handleContrasenaChange = (event) => {
     setNewContrasena(event.target.value)
@@ -32,11 +38,19 @@ const UpdateContrasena = () => {
   }
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (newContrasena === newContrasenaRepetida) {
-      await ActualizarContrasena(newContrasena)
-      navigate('/Dashboard', { replace: true })
-    } else {
+    if (!contrasenaActual) {
+      seterrormessages({ name: 'password', message: 'Ingrese su contraseña actual' })
+      return
+    }
+    if (newContrasena !== newContrasenaRepetida) {
       seterrormessages({ name: 'password', message: 'Contraseña no coinciden' })
+      return
+    }
+    const resultado = await ActualizarContrasena(contrasenaActual, newContrasena)
+    if (resultado.status === 200) {
+      navigate(obtenerRutaInicioSegunPerfil(), { replace: true })
+    } else {
+      seterrormessages({ name: 'password', message: resultado.response })
     }
     //Prevent page reload
   }
@@ -51,6 +65,17 @@ const UpdateContrasena = () => {
                 <CCardBody>
                   <CForm>
                     <h1>Actualizaci&oacute;n Contrase&ntilde;a</h1>
+                    <CInputGroup className="mb-3">
+                      <CInputGroupText>
+                        <CIcon icon={cilLockLocked} />
+                      </CInputGroupText>
+                      <CFormInput
+                        placeholder="Contrase&ntilde;a actual"
+                        type="password"
+                        autoComplete="current-password"
+                        onChange={handleContrasenaActualChange}
+                      />
+                    </CInputGroup>
                     <CInputGroup className="mb-3">
                       <CInputGroupText>
                         <CIcon icon={cilLockLocked} />

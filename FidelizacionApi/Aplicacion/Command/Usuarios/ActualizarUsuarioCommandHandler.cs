@@ -20,12 +20,23 @@ namespace Aplicacion.Command.Usuarios
 
         public async Task<bool> Handle(ActualizarUsuarioCommand request, CancellationToken cancellationToken)
         {
+            if (string.IsNullOrWhiteSpace(request.NombreUsuario))
+                throw new ApiException() { ExceptionMessage = "El nombre de usuario es obligatorio", StatusCode = HttpStatusCode.BadRequest };
+
             var usuarios = await _repositorioGenerico.GetAsync(u => u.Guid.Equals(request.Guid));
-            if (usuarios == null)
+            if (!usuarios.Any())
                 throw new ApiException() { ExceptionMessage = "Usuario no existe", StatusCode = HttpStatusCode.BadRequest };
 
-            var usuario = usuarios.FirstOrDefault();
+            var usuario = usuarios.First();
 
+            if (!usuario.NombreUsuario.Equals(request.NombreUsuario))
+            {
+                var repetidos = await _repositorioGenerico.GetAsync(u => u.NombreUsuario.Equals(request.NombreUsuario) && u.Guid != request.Guid);
+                if (repetidos.Any())
+                    throw new ApiException() { ExceptionMessage = "Nombre de usuario ya existe", StatusCode = HttpStatusCode.BadRequest };
+            }
+
+            usuario.NombreUsuario = request.NombreUsuario;
             usuario.PerfilId = request.PerfilId;
             usuario.CentroVentaId = request.CentroVentaId;
             await _repositorioGenerico.UpdateAsync(usuario);

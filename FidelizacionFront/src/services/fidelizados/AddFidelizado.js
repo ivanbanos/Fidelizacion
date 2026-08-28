@@ -17,7 +17,6 @@ const AddFidelizado = async (
 ) => {
   try {
     const token = localStorage.getItem('token')
-    const idUsuario = localStorage.getItem('idUsuario')
     const body = {
       documento: documento,
       tipoDocumentoId: tipoDocumentoId,
@@ -32,7 +31,6 @@ const AddFidelizado = async (
       sexoId: sexo,
       ciudadId: ciudad,
       profesionId: profesion === 0 ? null : profesion,
-      usuario: idUsuario,
     }
     const response = await fetch(configData.SERVER_URL + '/api/Fidelizados', {
       method: 'POST',

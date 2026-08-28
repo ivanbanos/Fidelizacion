@@ -53,40 +53,42 @@ namespace FidelizacionApi.Controllers
             }
         }
 
-        [HttpGet("CentroVenta/{id}")]
+        [HttpGet("CentroVenta/{centroVentaId}")]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<FidelizadoDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetFidelizadosPorCentroVenta(int id, string? filtro, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetFidelizadosPorCentroVenta(int centroVentaId, string? filtro, CancellationToken cancellationToken)
         {
             try
             {
-                return Ok(await _mediator.Send(new ObtenerFidelizadosPorCentroVentaQuery(id, filtro), cancellationToken));
+                return Ok(await _mediator.Send(new ObtenerFidelizadosPorCentroVentaQuery(centroVentaId, filtro), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
             {
-                _logger.LogError($"Error mientras se obtenia fidelizados del centro de venta con id - {id}.", ex);
+                _logger.LogError($"Error mientras se obtenia fidelizados del centro de venta con id - {centroVentaId}.", ex);
                 return StatusCode(500, "Ocurrió un error mientras se procesaba su petición.");
             }
         }
 
 
-        [HttpGet("CentroVenta/{id}/Fidelizado/{documento}")]
+        [HttpGet("CentroVenta/{centroVentaId}/Fidelizado/{documento}")]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IEnumerable<FidelizadoDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetFidelizadosPorCentroVentaYDocumento(int id, string documento, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetFidelizadosPorCentroVentaYDocumento(int centroVentaId, string documento, CancellationToken cancellationToken)
         {
             try
             {
-                return Ok(await _mediator.Send(new ObtenerFidelizadosPorCentroVentaYDocumentoQuery(id, documento), cancellationToken));
+                return Ok(await _mediator.Send(new ObtenerFidelizadosPorCentroVentaYDocumentoQuery(centroVentaId, documento), cancellationToken));
             }
             catch (Exception ex) when (ex is not ApiException)
             {
-                _logger.LogError($"Error mientras se obtenia fidelizado del centro de venta con id - {id} y documento - {documento}.", ex);
+                _logger.LogError($"Error mientras se obtenia fidelizado del centro de venta con id - {centroVentaId} y documento - {documento}.", ex);
                 return StatusCode(500, "Ocurrió un error mientras se procesaba su petición.");
             }
         }
 
         [HttpPut("{id}")]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(bool), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Put(int id, ActualizarFidelizadoCommand fidelizado, CancellationToken cancellationToken)
@@ -108,6 +110,7 @@ namespace FidelizacionApi.Controllers
         }
 
         [HttpPost]
+        [Authtentication.PerfilesPermitidos(Authtentication.PerfilesPermitidosAttribute.Todos)]
         [Authtentication.Authorize]
         [ProducesResponseType(typeof(IActionResult), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> Create(AgregarFidelizadoCommand fidelizadoDto, CancellationToken cancellationToken)

@@ -26,7 +26,10 @@ namespace Aplicacion.Command.Fidelizados
             if (!fidelizados.Any())
                 throw new ApiException() { ExceptionMessage = "Fidelizado no existe", StatusCode = HttpStatusCode.BadRequest };
 
-            var fidelizado = fidelizados.FirstOrDefault();
+            var fidelizado = fidelizados.First();
+
+            if (request.CentroVentaId.HasValue && fidelizado.CentroVentaId != request.CentroVentaId)
+                throw new ApiException() { ExceptionMessage = "El fidelizado no pertenece a ese centro de venta", StatusCode = HttpStatusCode.Forbidden };
 
             fidelizado.Id = request.Id;
             fidelizado.Nombre = request.Nombre;
